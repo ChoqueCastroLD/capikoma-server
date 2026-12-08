@@ -1,0 +1,361 @@
+{
+ "about": "The guion's parser cases, shared by web/script.js, pipeline/psd/script.py and src/script.rs (docs/agentapi.md, Guion). Each case: text, the work's tag names, the entries expected [tag, text, note, page, line, unknown]; `items` (when given): each entry's item pinned by its first line's `N| `, or null.",
+ "cases": [
+  {
+   "name": "the owner's example",
+   "tags": [
+    "TEXTO",
+    "GRITO",
+    "NARRACION",
+    "PENSAMIENTO",
+    "NOTA",
+    "SFX"
+   ],
+   "text": "GRITO: ¡Oye!\n\nNARRACION: Entonces él se alejó...\n\nTEXTO: y así ocurrió\n\nNARRACION: Él nunca pensó...\nque todo terminaría así...",
+   "entries": [
+    [
+     "GRITO",
+     "¡Oye!",
+     false,
+     null,
+     0,
+     false
+    ],
+    [
+     "NARRACION",
+     "Entonces él se alejó...",
+     false,
+     null,
+     2,
+     false
+    ],
+    [
+     "TEXTO",
+     "y así ocurrió",
+     false,
+     null,
+     4,
+     false
+    ],
+    [
+     "NARRACION",
+     "Él nunca pensó...\nque todo terminaría así...",
+     false,
+     null,
+     6,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "no tag is TEXTO; tags match without case or accents; line breaks kept; several blank lines one break",
+   "tags": [
+    "TEXTO",
+    "GRITO",
+    "NARRACION"
+   ],
+   "text": "Hola.\n¿Qué tal?\n\n\n\nnarración: Era de noche.\r\n\r\nGrito:   ¡NO!  ",
+   "entries": [
+    [
+     "TEXTO",
+     "Hola.\n¿Qué tal?",
+     false,
+     null,
+     0,
+     false
+    ],
+    [
+     "NARRACION",
+     "Era de noche.",
+     false,
+     null,
+     5,
+     false
+    ],
+    [
+     "GRITO",
+     "¡NO!",
+     false,
+     null,
+     7,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "unknown tags in capitals kept as written; a colon in a sentence is no tag",
+   "tags": [
+    "TEXTO"
+   ],
+   "text": "SUSURRO: ven aquí\n\nPero espera: esto no es un tag.\n\nUna Dos Tres Cuatro: tampoco",
+   "entries": [
+    [
+     "SUSURRO",
+     "ven aquí",
+     false,
+     null,
+     0,
+     true
+    ],
+    [
+     "TEXTO",
+     "Pero espera: esto no es un tag.",
+     false,
+     null,
+     2,
+     false
+    ],
+    [
+     "TEXTO",
+     "Una Dos Tres Cuatro: tampoco",
+     false,
+     null,
+     4,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "notes and page marks; a tag alone on its line takes the next lines",
+   "tags": [
+    "TEXTO",
+    "GRITO",
+    "SFX"
+   ],
+   "text": "Página 3\n## el título va en la pancarta\nGRITO:\n¡CORRE!\n¡YA!\n\nPage 4\nSFX: BUM\n\n## fin",
+   "entries": [
+    [
+     "",
+     "el título va en la pancarta",
+     true,
+     3,
+     1,
+     false
+    ],
+    [
+     "GRITO",
+     "¡CORRE!\n¡YA!",
+     false,
+     3,
+     2,
+     false
+    ],
+    [
+     "SFX",
+     "BUM",
+     false,
+     4,
+     7,
+     false
+    ],
+    [
+     "",
+     "fin",
+     true,
+     4,
+     9,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "a number and a bar are words: the pins are never in the text",
+   "tags": [
+    "TEXTO",
+    "GRITO",
+    "NARRACION",
+    "PENSAMIENTO",
+    "NOTA",
+    "SFX"
+   ],
+   "text": "1| SFX: FLAP\n\n4|GRITO: ¡NO!\nNO PUEDE SER\n\nEso | no",
+   "entries": [
+    [
+     "TEXTO",
+     "1| SFX: FLAP",
+     false,
+     null,
+     0,
+     false
+    ],
+    [
+     "TEXTO",
+     "4|GRITO: ¡NO!\nNO PUEDE SER",
+     false,
+     null,
+     2,
+     false
+    ],
+    [
+     "TEXTO",
+     "Eso | no",
+     false,
+     null,
+     5,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "tags with digits, only when they exist",
+   "tags": [
+    "SFX1",
+    "SFX 2",
+    "GRITO"
+   ],
+   "text": "SFX1: bam\n\nsfx  2: pum\n\nA las 12: nos vemos\n\nCapítulo 3: el regreso\n\nA LAS 12: NOS VEMOS\n\nSFX3: nada\n\n12: 30\n\nGRITO: ey",
+   "entries": [
+    [
+     "SFX1",
+     "bam",
+     false,
+     null,
+     0,
+     false
+    ],
+    [
+     "SFX 2",
+     "pum",
+     false,
+     null,
+     2,
+     false
+    ],
+    [
+     "TEXTO",
+     "A las 12: nos vemos",
+     false,
+     null,
+     4,
+     false
+    ],
+    [
+     "TEXTO",
+     "Capítulo 3: el regreso",
+     false,
+     null,
+     6,
+     false
+    ],
+    [
+     "TEXTO",
+     "A LAS 12: NOS VEMOS",
+     false,
+     null,
+     8,
+     false
+    ],
+    [
+     "TEXTO",
+     "SFX3: nada",
+     false,
+     null,
+     10,
+     false
+    ],
+    [
+     "TEXTO",
+     "12: 30",
+     false,
+     null,
+     12,
+     false
+    ],
+    [
+     "GRITO",
+     "ey",
+     false,
+     null,
+     14,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "comments: one hash, two slashes, the line's start trimmed",
+   "tags": [
+    "TEXTO",
+    "GRITO"
+   ],
+   "text": "# uno\n   // dos\n\nhola",
+   "entries": [
+    [
+     "",
+     "uno",
+     true,
+     null,
+     0,
+     false
+    ],
+    [
+     "",
+     "dos",
+     true,
+     null,
+     1,
+     false
+    ],
+    [
+     "TEXTO",
+     "hola",
+     false,
+     null,
+     3,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "a comment inside an entry is skipped",
+   "tags": [
+    "TEXTO",
+    "GRITO"
+   ],
+   "text": "uno\n# ojo\ndos",
+   "entries": [
+    [
+     "",
+     "ojo",
+     true,
+     null,
+     1,
+     false
+    ],
+    [
+     "TEXTO",
+     "uno\ndos",
+     false,
+     null,
+     0,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "a tag makes it words; the escapes are the literal character",
+   "tags": [
+    "TEXTO",
+    "GRITO"
+   ],
+   "text": "GRITO: #1 en ventas\n\n\\#@$%!\n\\// no",
+   "entries": [
+    [
+     "GRITO",
+     "#1 en ventas",
+     false,
+     null,
+     0,
+     false
+    ],
+    [
+     "TEXTO",
+     "#@$%!\n// no",
+     false,
+     null,
+     2,
+     false
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+// The server's people and money, as the Rust server keeps them today in JSON (accounts.json, groups, credits.jsonl,
+// agent tokens), now in SQLite through Prisma. Same ids and fields, so a one-time import maps row to row
+// (las notas del equipo §4, step 4) and the JSON files stay as a backup.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// A person (accounts.rs User): a Capibara account (capibaraId) or one made with a Capikoma code (email).
+model User {
+  id         Int       @id
+  capibaraId Int       @default(0)
+  username   String
+  slug       String?
+  imageUrl   String?
+  /// The uploaded picture's version (ms); none: the provider's.
+  photo      BigInt?
+  email      String?   @unique
+  created    BigInt
+  lastSeen   BigInt    @default(0)
+  sessions   Session[]
+  owns       Group[]   @relation("owner")
+  memberOf   Member[]
+  tokens     AgentToken[]
+
+  @@index([capibaraId])
+}
+
+/// A signed-in browser or app (accounts.rs Session): only the token's sha256 is kept.
+model Session {
+  hash   String @id
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId Int
+  exp    BigInt
+}
+
+/// A Capikoma Group (groups.rs): a scan for people with no scan on Capibara.
+model Group {
+  id      Int      @id
+  name    String
+  owner   User     @relation("owner", fields: [ownerId], references: [id])
+  ownerId Int
+  created BigInt
+  members Member[]
+  invites Invite[]
+}
+
+/// Someone in a Group, and what they may do there.
+model Member {
+  group   Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId Int
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  Int
+  usar    Boolean @default(false)
+  gastar  Boolean @default(false)
+  invitar Boolean @default(false)
+
+  @@id([groupId, userId])
+}
+
+/// An invitation: the Group's link (no email), or one email's.
+model Invite {
+  id      Int     @id
+  group   Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId Int
+  by      Int
+  token   String  @unique
+  email   String?
+  exp     BigInt
+}
+
+/// A credit or debit of a wallet (credits.rs Grant): a top-up from Capibara (key recarga:<id>, once), an operator's
+/// adjustment, a one-time step.
+model Grant {
+  id     Int     @id @default(autoincrement())
+  at     BigInt
+  wallet String
+  usd    Float
+  note   String  @default("")
+  by     String  @default("")
+  /// What makes it once (a top-up's `recarga:<id>`); empty: an operator's.
+  key    String  @default("")
+
+  @@index([wallet])
+}
+
+/// An outside agent's or a PC's token (agentapi.rs Token): only its sha256 is kept.
+model AgentToken {
+  id       String  @id
+  name     String
+  hash     String  @unique
+  /// JSON array of the works it opens (`*`: all its person's).
+  projects String
+  newWorks Boolean @default(false)
+  /// JSON array of what it may do.
+  perms    String
+  by       String
+  user     User?   @relation(fields: [userId], references: [id])
+  userId   Int?
+  created  BigInt
+  used     BigInt  @default(0)
+  calls    Int     @default(0)
+  expires  BigInt  @default(0)
+  revoked  BigInt  @default(0)
+  /// The token whole, as agentapi.rs keeps it (its fields above are for looking up; this is what it reads back).
+  data     String  @default("")
+}
+
+/// The scan or Group each Capikoma account (no Capibara link) is on (groups.rs `here`).
+model GroupHere {
+  userId Int @id
+  scan   Int
+}
+
+/// The accounts made with a Capikoma code: they stand by their Groups alone (groups.rs `own`).
+model GroupOwn {
+  userId Int @id
+}
+
+/// The last ids given (groups.rs `next`, `next_invite`): an id is never given twice, even after its row went.
+model Counter {
+  name  String @id
+  value Int
+}
+
+/// A person's Capibara session (capibara.rs Link): the only copy of its `sesion`, and where they're working.
+model CapibaraLink {
+  userId     Int     @id
+  sesion     String
+  capibaraId Int
+  username   String
+  avatar     String  @default("")
+  scan       Int?
+  /// The last good answer about their scans (JSON), or none.
+  team       String?
+}
+
+/// A small piece of the Rust server's state kept whole, by name (`gpu-tokens`: the PCs' tokens; `capibara-emails`: the
+/// emails known to be Capibara accounts, as sha256): read whole at start, written whole after each change.
+model State {
+  name String @id
+  json String
+}

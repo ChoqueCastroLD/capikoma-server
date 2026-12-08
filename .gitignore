@@ -1,0 +1,4 @@
+biblioteca/
+.env
+target/
+node_modules/

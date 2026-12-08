@@ -1,0 +1,13 @@
+target
+.tmp
+.git
+.gstack
+.capikoma
+capikoma.toml
+.env
+*.key
+*.psd
+*.webp
+*.png
+*.jpg
+*.jpeg

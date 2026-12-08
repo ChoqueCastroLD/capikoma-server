@@ -1,0 +1,56 @@
+# Copy to capikoma.toml and adjust. Relative paths resolve under `root`.
+# Every key is optional; the values shown are the defaults unless noted.
+
+# Where the server listens. Anything other than 127.0.0.1/localhost requires `password`.
+bind = "127.0.0.1:7878"
+# Library root: every sub-folder with a raw/ folder is a project (raw/, boxes/, cleans/, cleans_upscaled/, type_<lang>/).
+root = "D:/biblioteca"
+# Browser login. Required when `bind` is reachable from other machines (put Capikoma behind HTTPS in that case).
+password = ""
+langs = ["es", "en", "pt"]
+fonts_dir = "fuentes"
+# Capikoma's own paid AI (readings, translations, reviews, AI fixes, the page's chat). Off: hidden in the web and refused
+# by the server; manual tools, outside agents and image AI on the person's GPU stay. CAPIKOMA_PAID_AI=1 also turns it on.
+paid_ai = false
+
+[tools]
+python = "D:/biblioteca/_ai/venv/Scripts/python.exe"   # default: "python"
+cwd = "."                                          # tool scripts below resolve from here
+clean = ".claude/skills/manga-clean/scripts/pg.py"
+upscale = ".claude/skills/manga-clean/scripts/upscale.py"
+typeset = ".claude/skills/manga-type/scripts/typeset.py"
+edgecheck = ".claude/skills/manga-type/scripts/edgecheck.py"
+edgecut = ".claude/skills/manga-type/scripts/edgecut.py"
+autobox = ".claude/skills/manga-type/scripts/autobox.py"
+device = "gpu"                                     # or "cpu"
+# Reference docs handed to the AI (mask methods, typeset JSON keys, house rules).
+skills = [".claude/skills/manga-clean/SKILL.md", ".claude/skills/manga-type/SKILL.md"]
+# Folders of helper scripts the AI may run by file name.
+helpers = [".claude/skills/manga-clean/scripts", ".claude/skills/manga-type/scripts"]
+# PSD -> PNG for hand-edited PSDs; {psd} {png} are Windows paths, {psd_wsl} {png_wsl} WSL paths.
+# compile = ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-c", "... capishot-cli compile '{psd_wsl}' --out '{png_wsl}' ..."]
+timeout = 1800                                     # seconds before a tool run is killed
+
+[ai]
+# One-line files with the secrets. ANTHROPIC_API_KEY / ANTHROPIC_WORKSPACE_ID win when set.
+key_file = ".anthropic_key"
+workspace_file = ".anthropic_workspace"            # only for keys not scoped to a workspace
+model = "claude-opus-5-5"
+effort = "medium"                                  # low | medium | high | xhigh | max
+max_turns = 40                                     # model calls per page
+budget_usd = 2.0                                   # a page stops once it has spent this much
+fallbacks = true                                   # server-side refusal fallbacks
+max_image_px = 1568                                # longest side of the pictures the model sees
+# USD per million tokens: input, output, cache read, cache write.
+# [ai.prices]
+# "claude-opus-5-5" = [4.0, 20.0, 0.20, 5.0]
+
+[translate]
+provider = "claude"                                # or "deepseek": cheap drafts the agent then reviews
+deepseek_key_file = ".deepseek_key"
+
+# Per-project overrides, by folder name.
+# [projects.sbr2]
+# langs = ["es", "en", "pt"]
+# source_lang = "en"     # lettering in the raw (what gets cleaned)
+# base_lang = "es"       # the house translation the others start from

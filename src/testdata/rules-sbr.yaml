@@ -1,0 +1,437 @@
+# Obra de PRUEBAS del agente externo (copia de las reglas, solo la raw).
+# Reglas de la obra. Es lo único del proyecto que vive fuera de los PSD (una página = un PSD en pages/).
+# Nada de aquí sobrescribe ni regenera un PSD: se lee al hacer páginas nuevas (lectura de IA, limpieza, typeo)
+# y sirve de referencia al corregir. Las rutas de fuentes son relativas a la carpeta fuentes/ de la biblioteca.
+
+obra:
+  titulo: "Calidad: Pruebas: Steel Ball Run"
+  raw: edición oficial en inglés, a color
+  idioma_original: en
+  idiomas: [es]
+  idioma_base: es          # EN y PT se traducen desde NUESTRO español, nunca desde el raw
+  escala: 1
+  capibara: {es: 2734, en: 2733, pt: 2770}   # obras en capibaratraductor.com/originals
+  publicar: ES, EN y PT salen juntos y solo con el visto bueno del usuario para ese capítulo
+  capitulos:               # títulos (el banner del título de cada capítulo usa estos textos)
+    - {numero: 1, es: '#1 LA STEEL BALL RUN - CONFERENCIA DE PRENSA', en: '#1 THE STEEL BALL RUN PRESS CONFERENCE', pt: '#1 A COLETIVA DE IMPRENSA DA STEEL BALL RUN'}
+    - {numero: 2, es: '#2 GYRO ZEPPELI', en: '#2 GYRO ZEPPELI', pt: '#2 GYRO ZEPPELI'}
+    - {numero: 3, es: '#3 JOHNNY JOESTAR', en: '#3 JOHNNY JOESTAR', pt: '#3 JOHNNY JOESTAR'}
+    - {numero: 4, es: '#4 25 DE SEPTIEMBRE DE 1890 - FALTAN 3 HORAS', en: '#4 SEPTEMBER 25, 1890 - 3 HOURS TO GO', pt: '#4 25 DE SETEMBRO DE 1890 - FALTAM 3 HORAS'}
+    - {numero: 5, es: '#5 1RA ETAPA, 15,000 METROS'}
+
+traduccion:
+  - 'Raw en inglés: se traduce al español latino neutro; EN y PT salen de nuestro español.'
+  - No se traducen ni se limpian las onomatopeyas dibujadas en el arte (japonesas).
+  - 'Sí se traducen: diálogos, narración, pensamientos, títulos, notas, y los sonidos y pensamientos flotantes como jadeos (HAA), suspiros o gritos sueltos.'
+  - 'Las palabras de sonido escritas dentro de un globo (c004 p145 LICK, c003 p108-p109 THUMP) son texto: se limpian y se typean en todos los idiomas.'
+  - No se borra el texto que es parte del dibujo (el 1890 del emblema de p003, HOLY BIBLE).
+  - 'Fuera del capítulo: la portada del tomo (p000), páginas en blanco y credits.jpg (el equipo hace sus propios créditos).'
+  - Traducir el sentido en contexto, no palabra por palabra ("WHY YOU" = "¿POR QUÉ TÚ…?", "rompí el hielo" sobre los comentarios = "rompieron el hielo"). Leer los globos vecinos antes de traducir una línea.
+  - Una oración partida en dos globos se traduce como una sola, partida en orden de lectura (derecha a izquierda).
+  - 'EN y PT: cada línea no más ancha que la del español y el mismo número de líneas o menos; primero sinónimos más cortos, después achicar.'
+  - 'No heredar errores del español: si el ES tiene una fuente o un término viejo, se corrige en todos los idiomas.'
+
+estilo:
+  es:
+    - 'tratamiento: ustedes (nunca vosotros); usted en trato formal (empleados, periodistas -> Sr. Steel)'
+    - 'numeros: coma de miles como el raw: $1,200 / 50,000 / $50,000,000'
+    - 'unidades: sistema métrico con espacio: 6,000 KM / 70 A 100 KM / 8 METROS'
+    - 'ordinales: 2DO, 3ER, 4TO, 10MO'
+    - 'enfasis: palabras en negrita del raw -> *‘PALABRA’* (comillas simples tipográficas ‘ ’)'
+    - 'sfx: no se traducen ni se limpian (onomatopeyas japonesas del dibujo)'
+    - 'risa: JA JA'
+    - 'jadeo: HAA'
+    - 'grito_sorpresa: ¡UAAH!'
+  en:
+    - 'numbers: same as raw/es: $1,200 / 50,000 / $50,000,000'
+    - 'units: metric, as in es (author''s note p056): 6,000 KM / 70 TO 100 KM / 8 METERS'
+    - 'ordinals: 2ND, 3RD, 4TH, 10TH'
+    - 'emphasis: *‘WORD’* (typographic single quotes, same as es)'
+    - 'sfx: not translated (Japanese art SFX)'
+    - 'laugh: HA HA'
+    - 'pant: HAH  (vertical stacks H/A/H)'
+    - 'scream: WAAH!'
+    - 'cry: WAAAH'
+    - 'sniff: SNIFF'
+    - 'ouch: OW'
+    - 'sob: SOB  (p036 crying)'
+    - 'punct: no inverted ¡ ¿ ; "?!" for shouted questions'
+  pt:
+    - 'tratamento: vocês; "o senhor" no trato formal (funcionários, jornalistas -> Sr. Steel)'
+    - 'numeros: como o raw/es: $1,200 / 50,000 / $50,000,000 (vírgula de milhar como no original)'
+    - 'unidades: sistema métrico: 6,000 KM / 70 A 100 KM / 8 METROS'
+    - 'ordinais: 2º, 3º... ; se a fonte não tem º (NewWildWordsRoman), usar ° : 2° LUGAR'
+    - 'enfase: *‘PALAVRA’* (aspas simples tipográficas, igual ao es)'
+    - 'sfx: não se traduzem'
+    - 'risada: HA HA'
+    - 'ofego: HAA'
+    - 'grito: UAAH!'
+    - 'choro: BUAA'
+    - 'fungada: SNIF'
+    - 'dor: AI'
+    - 'pontuacao: sem ¡ ¿ ; "?!" em perguntas gritadas'
+    - 'fontes: fonte sem Ã/Õ/Ç/Ê/Ô/À/Â -> substituta só nesse item: Wild Words Int Italic -> CC Astro City Int Italic; (CC) Wild Words Bold Italic -> CC Astro City Int Bold Italic; TOONISH -> Komika_Title'
+
+typeo:
+  - Todo en mayúsculas como el lettering original, salvo cartuchos y notas que en el raw van en minúsculas.
+  - Nada toca el borde de un globo ni las líneas de panel (tampoco el texto suelto sobre el dibujo), ni queda cortado por el borde de la página.
+  - Centrado óptico (que se vea centrado), no matemático; en globos que se angostan, mover el bloque hacia el lado ancho.
+  - Tamaño = alto de letra del raw. Si el texto es más largo, primero más líneas como el raw, después achicar.
+  - Bloque con forma de globo (corto-largo-corto); en cartuchos, rectángulo. Evitar una palabra corta sola en una línea.
+  - Negrita y cursiva solo donde el raw las tiene; color y rotación como el raw.
+  - 'Texto en globos blancos: contorno blanco de ~0.13 × tamaño. Sin contorno en globos amarillos o con degradé.'
+  - 'Énfasis: *‘PALABRA’*; las palabras resaltadas en color del raw llevan ese color.'
+
+fuentes:
+  - uso: Diálogo normal (fuente por defecto de la página)
+    rol: dialogue
+    fuente: 1. Diálogos Principales/NewWildWordsRoman.TTF
+  - uso: Gritos y exclamaciones en cursiva gruesa
+    rol: shout
+    fuente: Fuentes Para Manga & Comic/CC Wild Words Int Bold Italic.ttf
+    notas: También Wild Words Bold Italic.ttf. Negrita solo donde el raw es visiblemente más grueso.
+  - uso: Pensamientos, jadeos y suspiros a mano inclinados (HAA) en rojo o marrón
+    rol: thought
+    fuente: Fuentes Para Manga & Comic/CC Wild Words Int Italic.ttf
+    notas: 'Si el HAA del raw está derecho: NewWildWordsRoman + negrita + rotación, en el color del raw.'
+  - uso: Narración y cartuchos condensados
+    rol: narration
+    fuente: Fuentes Para Manga & Comic/CCMegaCityDowntown-Bold.ttf
+    notas: 'Cursiva: CCMegaCityDowntown-BoldItal.ttf.'
+  - uso: Cartuchos de tiempo y lugar (p. ej. c004 p121, p137)
+    fuente: Fuentes CON TILDE/Gotham Narrow Bold.otf
+    notas: Primera línea en Gotham Narrow Bold (sin negrita falsa), línea chica en FjallaOne-Regular.otf; todos los cartuchos del capítulo con el mismo par.
+  - uso: Notas chistosas escritas a mano (c004 p122-p124)
+    rol: note
+    fuente: Fuentes CON TILDE/Avenir Next Rounded W01 Bold.ttf
+  - uso: Sonidos dentro de globos chicos de color (c004 p145 LICK)
+    rol: sound
+    fuente: Fuentes CON TILDE/KGMissKindyMarker.ttf
+    notas: Color tomado de las letras del raw.
+  - uso: Títulos de capítulo
+    rol: title
+    fuente: Fuentes Para Manga & Comic/CCElephantmen-Regular.otf
+    notas: 'Con tracking. p003: Fuentes CON TILDE/compctak.TTF con sombra y bisel. "#1" en la misma línea que "LA STEEL BALL RUN".'
+  - uso: Letrero inglés tipo Astro City (estilo p011-p013)
+    fuente: Fuentes Para Manga & Comic/CC Astro City Int.ttf
+    notas: 'Regular. Gritos rojos o de color: CC Astro City Int Bold Italic.ttf + negrita.'
+  - uso: Globos con puntas y gritos grandes
+    fuente: 1. Diálogos Principales/b. Puntas/TOONISH.ttf
+    notas: También Komika_Title.ttf.
+  - uso: Voz temblorosa o de miedo (c001 p036)
+    fuente: Fuentes Para Manga & Comic/CCDanPanosian-Bold.otf
+    notas: O -Heavy.otf.
+  - uso: Grito grande redondeado (c002 p070, p083)
+    fuente: Fuentes Para Manga & Comic/Comic Strip W00 Poster.ttf
+  - uso: Gritos altos y condensados (AH!, YAAA!)
+    fuente: Fuentes Para Manga & Comic/CCMegaCityDowntown-BoldItal.ttf
+    notas: Tracking -40 a -60 cuando el raw es más angosto.
+  - uso: Cartucho con marcador
+    fuente: Fuentes CON TILDE/KGMissKindyMarker.ttf
+  - uso: '"?" grande solo'
+    fuente: Fuentes CON TILDE/Bernard MT Condensed.ttf
+  - uso: Texto común de notas y cuerpos de texto
+    fuente: Fuentes CON TILDE/FjallaOne-Regular.otf
+
+glosario:
+  - original: STEEL BALL RUN
+    traduccion:
+      es: ‘STEEL BALL RUN’
+      en: ‘STEEL BALL RUN’ (dialogue) / THE STEEL BALL RUN (titles)
+      pt: ‘STEEL BALL RUN’ (diálogo) / A STEEL BALL RUN (títulos)
+    contexto: 'en diálogo con comillas; en títulos: LA STEEL BALL RUN'
+  - original: RACE
+    traduccion:
+      es: CARRERA
+      en: RACE
+      pt: CORRIDA
+  - original: PRESS CONFERENCE
+    traduccion:
+      es: CONFERENCIA DE PRENSA
+      en: PRESS CONFERENCE
+      pt: COLETIVA DE IMPRENSA
+  - original: PRIZE MONEY
+    traduccion:
+      es: PREMIO EN DINERO
+      en: PRIZE MONEY
+      pt: PRÊMIO EM DINHEIRO
+  - original: FIFTY MILLION
+    traduccion:
+      es: CINCUENTA MILLONES DE DÓLARES
+      en: FIFTY MILLION DOLLARS
+      pt: CINQUENTA MILHÕES DE DÓLARES
+  - original: ENTRY FEE
+    traduccion:
+      es: CUOTA DE INSCRIPCIÓN (o INSCRIPCIÓN)
+      en: ENTRY FEE
+      pt: TAXA DE INSCRIÇÃO
+  - original: PARTICIPANT
+    traduccion:
+      es: PARTICIPANTE
+      en: PARTICIPANT / ENTRANT
+      pt: PARTICIPANTE / COMPETIDOR
+  - original: RIDER
+    traduccion:
+      es: JINETE
+      en: RIDER
+      pt: CAVALEIRO
+  - original: HORSE
+    traduccion:
+      es: CABALLO
+      en: HORSE
+      pt: CAVALO
+  - original: START
+    traduccion:
+      es: SALIDA
+      en: START
+      pt: LARGADA
+  - original: STARTING GRID
+    traduccion:
+      es: PUESTO DE SALIDA
+  - original: FALSE START
+    traduccion:
+      es: SALIDA EN FALSO
+  - original: RACE DIRECTOR
+    traduccion:
+      es: DIRECTOR DE LA CARRERA
+  - original: FINISH LINE
+    traduccion:
+      es: META
+      en: FINISH LINE / GOAL
+      pt: LINHA DE CHEGADA / CHEGADA
+  - original: CHECKPOINT
+    traduccion:
+      es: PUNTO DE CONTROL
+      en: CHECKPOINT
+      pt: PONTO DE CONTROLE
+  - original: RULES
+    traduccion:
+      es: REGLAS / REGLAMENTO
+      en: RULES / RULEBOOK
+      pt: REGRAS / REGULAMENTO
+  - original: SPONSOR
+    traduccion:
+      es: PATROCINADOR
+      en: SPONSOR
+      pt: PATROCINADOR
+  - original: PIONEER SPIRIT
+    traduccion:
+      es: ESPÍRITU PIONERO
+      en: PIONEER SPIRIT
+      pt: ESPÍRITO PIONEIRO
+  - original: FAILURE
+    traduccion:
+      es: FRACASO
+      en: FAILURE
+      pt: FRACASSO
+  - original: JOCKEY
+    traduccion:
+      es: JOCKEY
+      en: JOCKEY
+      pt: JÓQUEI
+  - original: COWBOY
+    traduccion:
+      es: VAQUERO
+      en: COWBOY
+      pt: CAUBÓI
+  - original: STEEL BALL
+    traduccion: STEEL BALL
+    contexto: 'NO traducir "bola de acero" (corrección del usuario 2026-10-17). En diálogo: LA ''STEEL BALL'' / A ''STEEL BALL'' / THE ''STEEL BALL''.'
+  - original: SAN DIEGO
+    traduccion: SAN DIEGO
+  - original: NEW YORK
+    traduccion:
+      es: NUEVA YORK
+      en: NEW YORK
+      pt: NOVA YORK
+  - original: NORTH AMERICA
+    traduccion:
+      es: NORTEAMÉRICA
+      en: NORTH AMERICA
+      pt: AMÉRICA DO NORTE
+  - original: WILDERNESS
+    traduccion:
+      es: PÁRAMO
+      en: WILDERNESS
+      pt: TERRA SELVAGEM / ERMO
+  - original: UNSETTLED LAND
+    traduccion:
+      es: TERRITORIO SIN COLONIZAR / TERRITORIO INEXPLORADO
+      en: UNSETTLED TERRITORY / UNCHARTED TERRITORY
+      pt: TERRITÓRIO NÃO COLONIZADO / INEXPLORADO
+  - original: SANDMAN
+    traduccion: ‘SANDMAN’
+    contexto: siempre con comillas simples, como el raw
+  - original: STEPHEN STEEL
+    traduccion:
+      es: STEPHEN STEEL (SR. STEEL)
+      en: STEPHEN STEEL (MR. STEEL)
+      pt: STEPHEN STEEL (SR. STEEL)
+  - original: GYRO ZEPPELI
+    traduccion: GYRO ZEPPELI
+  - original: GYRO LAUGH
+    traduccion: NYO HO HO
+  - original: JOHNNY JOESTAR
+    traduccion: JOHNNY JOESTAR
+  - original: DIEGO BRANDO
+    traduccion: DIEGO BRANDO (*DIO*)
+  - original: DOT HAN
+    traduccion: DOT HAN
+  - original: MOUNTAIN TIM
+    traduccion: MOUNTAIN TIM
+  - original: URMD AVDOL
+    traduccion: URMD AVDOL
+  - original: BARON ROCKACHUGO
+    traduccion:
+      es: BARÓN ROCKACHUGO
+      en: BARON ROCKACHUGO
+      pt: BARÃO ROCKACHUGO
+  - original: EAST WEST TRIBUNE
+    traduccion: EAST & WEST TRIBUNE
+  - original: SPEEDWAGON OIL
+    traduccion:
+      es: PETROLERA SPEEDWAGON
+      en: SPEEDWAGON OIL
+      pt: PETROLÍFERA SPEEDWAGON
+  - original: WHITE MAN
+    traduccion:
+      es: HOMBRE BLANCO
+      en: WHITE MAN
+      pt: HOMEM BRANCO
+  - original: WHITE MANS BOOKS
+    traduccion:
+      es: LIBROS DEL HOMBRE BLANCO
+      en: WHITE MAN'S BOOKS
+      pt: LIVROS DO HOMEM BRANCO
+  - original: TRIBE
+    traduccion:
+      es: TRIBU
+      en: TRIBE
+      pt: TRIBO
+  - original: CHIEF
+    traduccion:
+      es: JEFE
+      en: CHIEF
+      pt: CHEFE
+  - original: ELDER
+    traduccion:
+      es: ANCIANO
+      en: ELDER
+      pt: ANCIÃO
+  - original: SISTER
+    traduccion:
+      es: HERMANA
+      en: SISTER
+      pt: IRMÃ
+  - original: ANCESTORS
+    traduccion:
+      es: ANCESTROS
+      en: ANCESTORS
+      pt: ANCESTRAIS
+  - original: ANCESTORS LAND
+    traduccion:
+      es: TIERRA DE NUESTROS ANCESTROS
+      en: LAND OF OUR ANCESTORS
+      pt: TERRA DOS NOSSOS ANCESTRAIS
+  - original: ENEMY
+    traduccion:
+      es: ‘ENEMIGO’
+      en: ‘ENEMY’
+      pt: ‘INIMIGO’
+  - original: SCALPED
+    traduccion:
+      es: ‘ESCALPADO’
+      en: ‘SCALPED’
+      pt: ‘ESCALPADO’
+  - original: PUNISHMENT
+    traduccion:
+      es: CASTIGO
+      en: PUNISHMENT
+      pt: CASTIGO
+  - original: VILLAGE
+    traduccion:
+      es: ALDEA
+      en: VILLAGE
+      pt: ALDEIA
+  - original: TENCHUSATSU
+    traduccion:
+      es: ‘TENCHUSATSU’
+      en: '‘TENCHUSATSU’ (split: ‘TENCHU-SATSU’)'
+      pt: '‘TENCHUSATSU’ (partido: ‘TENCHU-SATSU’)'
+    contexto: '"el punto más bajo de tu vida" (Pocoloco); con comillas simples'
+  - original: POCOLOCO
+    traduccion:
+      es: POCOLOCO
+  - original: GYPSY LANDLADY
+    traduccion:
+      es: CASERA GITANA
+  - original: SPIN
+    traduccion:
+      es: GIRO
+      en: SPIN
+      pt: GIRO
+    contexto: 'la técnica de Gyro: "ESE *‘GIRO’*"'
+  - original: SPINNING STEEL
+    traduccion:
+      es: ACERO GIRATORIO
+      en: SPINNING STEEL
+      pt: AÇO GIRATÓRIO
+  - original: STAGE
+    traduccion:
+      es: ETAPA
+    contexto: 'cada tramo hasta un punto de control: "1RA ETAPA"'
+  - original: TIME BONUS
+    traduccion:
+      es: BONO DE TIEMPO
+    contexto: '"UN BONO DE UNA HORA"'
+  - original: STAGE CHAMPION
+    traduccion:
+      es: CAMPEÓN DE LA ETAPA
+  - original: SADDLECLOTH
+    traduccion:
+      es: MANTILLA
+    contexto: la manta numerada bajo la silla (B-636)
+  - original: CLERK
+    traduccion:
+      en: CLERK
+    contexto: p054 registration desk
+  - original: RECEIPT
+    traduccion:
+      en: RECEIPT
+      pt: RECIBO
+  - original: DISCOUNT
+    traduccion:
+      en: DISCOUNT
+      pt: DESCONTO
+  - original: PATRON
+    traduccion:
+      en: BOSS
+      pt: PATRÃO
+  - original: SHERIFF
+    traduccion:
+      en: SHERIFF
+      pt: XERIFE
+  - original: CARTERISTA
+    traduccion:
+      en: PICKPOCKET
+      pt: PUNGUISTA
+  - original: MOLESTAR
+    traduccion:
+      en: HARASS
+      pt: ATORMENTAR
+  - original: GIGGLE
+    traduccion:
+      en: HEE HEE
+      pt: HI HI
+  - original: THIEF LAUGH
+    traduccion:
+      en: HYAHAH / HYA HAHA
+      pt: HIAHAH
+  - original: HEH HEH
+    traduccion:
+      en: HEH HEH
+      pt: HE HE
+  - original: YAWN
+    traduccion:
+      en: '*YAWN*'
+      pt: BOCEJO

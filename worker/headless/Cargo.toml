@@ -1,0 +1,8 @@
+[package]
+name = "capikoma-cpu-worker"
+version = "1.0.0"
+edition = "2021"
+description = "The server's own Manga LaMa worker on its processor: the GPU worker loop of the PCs, run by the Capikoma server when no PC with a GPU is connected"
+
+[dependencies]
+capikoma-core = { path = "../core" }

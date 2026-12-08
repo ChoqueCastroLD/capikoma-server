@@ -1,0 +1,46 @@
+[package]
+name = "capikoma"
+version = "0.1.0"
+edition = "2021"
+description = "AI-driven manga scanlation studio: Claude runs clean, upscale, translation and typesetting; a human can correct every step from the browser"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+base64 = "0.22"
+libc = "0.2"
+getrandom = "0.2"
+tower = { version = "0.5", features = ["util"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# Usage data arrives gzipped (telemetry.rs); the crate image's PNG already brings it.
+flate2 = "1"
+# .koma (koma.rs): the CRC of a ZIP entry; already in the lock through flate2.
+crc32fast = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+# The sign-in code by mail (mailcode.rs): SMTP over TLS, its Date header; both already come with reqwest and hyper.
+native-tls = "0.2"
+httpdate = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls", "stream"] }
+rust-embed = { version = "8", features = ["include-exclude"] }
+mime_guess = "2"
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml = "0.9"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Image decoding/resizing is unbearably slow unoptimised; keep dependencies fast in debug builds too.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true

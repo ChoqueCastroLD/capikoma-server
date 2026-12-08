@@ -1,0 +1,13 @@
+# Common English words no Spanish text uses: one of them, also on the raw at that item, is a word left untranslated.
+# Read by the server (script.rs, the guion's checks) and by review.py (the page's english problem).
+the you your yours and with what why who how when where this that these those
+there here they them their his her hers she him have had was were been are
+its not but for from about into over under again then than too very just only
+also even still now out off down all any some much many more most other another
+because before after while until which would could should will shall can get got gets going
+gonna wanna want know think see look looks say said tell told came take took make
+made give gave find found need feel felt let like good bad man men woman women
+people thing things time day night way world life hand eyes head right left back first
+last never always maybe yes yeah wait stop please thank thanks sorry damn hell shit fuck
+run ran race horse rider enter gun bastard faster catch caught dead kill easy whole through
+thief shut morning evening nice meet nobody anyone someone everyone something nothing everything sound waves cause

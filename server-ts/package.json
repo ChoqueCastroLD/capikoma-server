@@ -1,0 +1,23 @@
+{
+  "name": "server-ts",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "bun src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/nodemailer": "6",
+    "prisma": "7",
+    "typescript": "5"
+  },
+  "dependencies": {
+    "@prisma/adapter-libsql": "7",
+    "@prisma/client": "7",
+    "elysia": "^1.4.32",
+    "nodemailer": "6"
+  }
+}
