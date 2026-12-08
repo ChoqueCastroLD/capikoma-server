@@ -116,6 +116,9 @@ pub(crate) struct App {
     pub publish: Arc<publish::Publish>,
 }
 
+/// A work unchanged this long loses its made-again pictures (renders, caches): the disk is for what is worked on.
+const IDLE_RENDERS_MS: u64 = 30 * 86_400_000;
+
 /// The server as the `capikoma` binary runs it: the config file from its argument or `CAPIKOMA_CONFIG`, `.env` files,
 /// the bind address of the config.
 pub async fn main() -> anyhow::Result<()> {
@@ -250,10 +253,12 @@ pub async fn serve(cfg: Arc<config::Config>, listener: tokio::net::TcpListener) 
     if std::env::var("CAPIKOMA_LOCAL").map_or(true, |v| v != "1") {
         // (works a PC took whole, MOVED_KEEP_MS ago and unchanged here since: gone, the PC's copy is the work: koma.rs)
         let root = cfg.root.clone();
+        let queue = app.queue.clone();
         tokio::spawn(async move {
             loop {
                 tokio::time::sleep(std::time::Duration::from_secs(6 * 3600)).await;
                 let root = root.clone();
+                let queue = queue.clone();
                 let _ = tokio::task::spawn_blocking(move || {
                     let now = store::now_ms();
                     for w in std::fs::read_dir(&root).into_iter().flatten().flatten() {
@@ -262,6 +267,14 @@ pub async fn serve(cfg: Arc<config::Config>, listener: tokio::net::TcpListener) 
                             match std::fs::remove_dir_all(&d) {
                                 Ok(()) => tracing::info!("moved work {} gone after its days", w.file_name().to_string_lossy()),
                                 Err(e) => tracing::warn!("moved work {}: {e}", w.file_name().to_string_lossy()),
+                            }
+                        } else if d.join("raw").is_dir() && now.saturating_sub(koma::stamp(&d)) > IDLE_RENDERS_MS {
+                            // (a work nobody changed in a month: its pictures made again when someone opens it)
+                            if d.join(".capikoma").join("render").exists() {
+                                for sub in ["render", "cache"] {
+                                    let _ = std::fs::remove_dir_all(d.join(".capikoma").join(sub));
+                                }
+                                queue.forget_rendered(&w.file_name().to_string_lossy());
                             }
                         }
                     }

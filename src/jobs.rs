@@ -856,6 +856,11 @@ impl Queue {
         }
     }
 
+    /// A work's pictures were dropped (the idle sweep, lib.rs): rendered again when asked, whatever was done before.
+    pub fn forget_rendered(&self, project: &str) {
+        self.rendered.lock().unwrap().retain(|(p, ..)| p != project);
+    }
+
     /// A job waits or runs on this page.
     pub fn page_busy(&self, page: &Page) -> bool {
         self.jobs.lock().unwrap().iter().any(|j| matches!(j.state, State::Queued | State::Running) && j.project == page.project && j.chapter == page.chapter && j.page == page.page)
