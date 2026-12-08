@@ -87,9 +87,23 @@ def file_stamp(path):
 def alive(pid):
     """Whether process `pid` still runs (a job's mark: `<pid>.<its client>`)."""
     try:
-        os.kill(int(str(pid).split('.')[0]), 0)
+        pid = int(str(pid).split('.')[0])
+    except (ValueError, TypeError):
+        return False
+    if os.name == 'nt':  # (os.kill there stops the process: asked to Windows instead)
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+        k.CloseHandle(h)
+        return bool(ok) and code.value == 259  # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
         return True
-    except (ValueError, TypeError, OSError):
+    except OSError:
         return False
 
 

@@ -140,6 +140,8 @@ def grey_fill(im):
 
 
 def chown(p):
+    if not hasattr(os, 'chown'):  # (Windows: nothing to hand over)
+        return
     try:
         os.chown(p, 1000, 1000)
     except (PermissionError, FileNotFoundError):

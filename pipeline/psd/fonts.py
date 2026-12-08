@@ -35,10 +35,28 @@ def refresh(root):
         p = os.path.join(dst, f)
         if f in have and os.path.islink(p) and os.readlink(p) == rel:
             continue
+        if f in have and os.name == 'nt' and not os.path.islink(p):  # (a copy made before)
+            continue
         if os.path.lexists(p):
             os.unlink(p)
-        os.symlink(rel, p)
+        link(rel, p)
     return len(want)
+
+
+def link(rel, p, folder=False):
+    """A symlink `p` to `rel`; on a Windows PC without the right to make one, a junction (folders) or a copy (files)."""
+    try:
+        os.symlink(rel, p, target_is_directory=folder)
+    except OSError:
+        if os.name != 'nt':
+            raise
+        to = os.path.normpath(os.path.join(os.path.dirname(p), rel))
+        if folder:
+            import _winapi
+            _winapi.CreateJunction(to, p)
+        else:
+            import shutil
+            shutil.copyfile(to, p)
 
 
 def family_style(path):
@@ -104,7 +122,7 @@ def scan_refresh(root, scan):
             continue
         if os.path.lexists(p):
             os.unlink(p)
-        os.symlink(rel, p)
+        link(rel, p, folder=True)
     return manifest_of(src, f'fonts/.scan/{int(scan)}/', os.path.join(src, 'manifest.txt'), f'scan {int(scan)}')
 
 

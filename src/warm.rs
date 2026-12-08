@@ -211,9 +211,15 @@ impl Warmer {
 async fn detect(cfg: &Config, page: &Page) -> anyhow::Result<()> {
     use tokio::io::AsyncWriteExt;
     let t = &cfg.tools;
-    let mut child = tokio::process::Command::new("nice")
-        .args(["-n", "10"])
-        .arg(&t.python)
+    // (low priority where there is `nice`; a PC on Windows runs it as it is)
+    let mut cmd = if cfg!(unix) {
+        let mut c = tokio::process::Command::new("nice");
+        c.args(["-n", "10"]).arg(&t.python);
+        c
+    } else {
+        tokio::process::Command::new(&t.python)
+    };
+    let mut child = cmd
         .arg(cfg.tool(&t.page))
         .args(["agent-tool", page.project.as_str(), page.chapter.as_str(), page.page.as_str()])
         .env("CAPIKOMA_ROOT", &cfg.root)

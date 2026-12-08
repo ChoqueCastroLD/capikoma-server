@@ -29,11 +29,14 @@ PTH=$(ls "$OUT/rt/python"/python3*._pth)
 printf 'python312.zip\n.\nLib\\site-packages\n..\\pipeline\\psd\nimport site\n' >"$PTH"
 mkdir -p "$OUT/rt/python/Lib/site-packages"
 WHEELS="$OUT/cache/wheels"
-mkdir -p "$WHEELS"
-PKGS=(numpy opencv-python-headless pillow pyyaml fonttools anthropic 'brotli>=1.2' onnxruntime pyclipper shapely six tqdm)
+rm -rf "$WHEELS" && mkdir -p "$WHEELS"  # (fresh: no older wheel unpacked beside the pinned one)
+PKGS=('numpy<2' opencv-python-headless pillow pyyaml fonttools anthropic 'brotli>=1.2' onnxruntime pyclipper shapely six tqdm)
 pip3 download -q --dest "$WHEELS" --platform win_amd64 --python-version 312 --implementation cp --only-binary=:all: "${PKGS[@]}"
 pip3 download -q --dest "$WHEELS" --platform win_amd64 --python-version 312 --only-binary=:all: --no-deps --ignore-requires-python rapidocr-onnxruntime==1.4.4
+find "$WHEELS" -maxdepth 1 ! -name "*.whl" -type f -delete
 for w in "$WHEELS"/*.whl; do (cd "$OUT/rt/python/Lib/site-packages" && unzip -q -o "$w"); done
+# (what Linux has and Windows lacks: flock for the pipeline's locks)
+cp scripts/local-runtime/fcntl.py "$OUT/rt/python/Lib/site-packages/"
 echo "== pipeline, fonts"
 rsync -a --exclude '__pycache__' --exclude 'test_*.py' pipeline/ "$OUT/rt/pipeline/"
 [[ -d $FONTS_DIR ]] && rsync -a "$FONTS_DIR/" "$OUT/rt/fuentes/"
