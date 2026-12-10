@@ -40,6 +40,8 @@ const DAY_MS: u64 = 86_400_000;
 const KINDS: &[&str] = &[
     "hitch", "text_tool", "session_open", "flow", "session_beat", "session_close", "updated", "start", "pc", "link", "tool", "ai", "job", "full", "counts", "page_open", "step", "pane", "save", "worker", "task",
     "panic", "view_failed", "error", "offline", "net", "update", "model", "frames", "dropped", "export", "guion_relink", "replica",
+    // (a PC's works moving to it: migrate.rs in the app)
+    "migrate",
 ];
 
 #[derive(Clone, Copy)]
@@ -58,7 +60,7 @@ enum Field {
 
 /// The only fields kept.
 const FIELDS: &[(&str, Field)] = &[
-    ("secs", Field::Num), ("ms", Field::Num), ("focus", Field::Num), ("active", Field::Num), ("w", Field::Num), ("h", Field::Num), ("rss_mb", Field::Num), ("cores", Field::Num),
+    ("secs", Field::Num), ("ms", Field::Num), ("mb", Field::Num), ("focus", Field::Num), ("active", Field::Num), ("w", Field::Num), ("h", Field::Num), ("rss_mb", Field::Num), ("cores", Field::Num),
     ("ram_mb", Field::Num), ("vram_mb", Field::Num), ("disk_mb", Field::Num), ("n", Field::Num), ("download", Field::Num), ("fonts", Field::Num), ("decode", Field::Num),
     ("build", Field::Num), ("first", Field::Num), ("final", Field::Num), ("picture", Field::Num), ("live", Field::Num), ("kit", Field::Num), ("hits", Field::Num), ("parts", Field::Num), ("font_files", Field::Num), ("texts", Field::Num), ("ops_in", Field::Num), ("failed", Field::Num), ("dropped", Field::Num),
     // (a frame over 100 ms in the app and where it went: telemetry::Stage)

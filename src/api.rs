@@ -4191,8 +4191,41 @@ pub(crate) fn session_cookie(app: &App, h: &HeaderMap, session: &str) -> String 
     format!("vs_session={session}; {}; Max-Age={}", cookie_attrs(app, h), crate::accounts::SESSION_DAYS * 86_400)
 }
 
+/// Capikoma on a person's PC signed in on the official server (the app gave it the session, for the paid AI): who they
+/// are there, asked of it (a minute kept), so the app shows their account and not the sign-in. None: no session, or no answer.
+async fn official_me() -> Option<Value> {
+    use std::sync::Mutex;
+    static KEPT: Mutex<Option<(std::time::Instant, Value)>> = Mutex::new(None);
+    let via = std::env::var("CAPIKOMA_AI_VIA").ok().filter(|v| !v.trim().is_empty())?;
+    let session = std::env::var("ANTHROPIC_API_KEY").ok().filter(|v| v.starts_with("vs_session="))?;
+    if let Some((at, v)) = KEPT.lock().unwrap_or_else(|e| e.into_inner()).clone() {
+        if at.elapsed() < std::time::Duration::from_secs(60) {
+            return Some(v);
+        }
+    }
+    let http = reqwest::Client::builder().timeout(std::time::Duration::from_secs(10)).build().ok()?;
+    let r = http.get(format!("{}/api/auth/me", via.trim_end_matches('/'))).header(header::COOKIE, session).send().await.ok()?;
+    let v: Value = r.json().await.ok()?;
+    v["user"].is_object().then_some(())?;
+    *KEPT.lock().unwrap_or_else(|e| e.into_inner()) = Some((std::time::Instant::now(), v.clone()));
+    Some(v)
+}
+
 async fn auth_me(State(app): S, h: HeaderMap) -> R {
     use crate::capibara::Standing;
+    // (on a PC: everything here is the person's; their account, if they gave one, is the official server's)
+    if std::env::var("CAPIKOMA_LOCAL").is_ok_and(|v| v == "1") {
+        let me = official_me().await;
+        return Ok(Json(json!({
+            "user": me.as_ref().map(|m| m["user"].clone()),
+            "admin": true,
+            "operator": true,
+            "password": false,
+            "scans": me.as_ref().map_or(json!([]), |m| m["scans"].clone()),
+            "scan": me.as_ref().map_or(Value::Null, |m| m["scan"].clone()),
+            "gate": "in",
+        })));
+    }
     let password = !app.token.is_empty() && cookie(&h, "capikoma").is_some_and(|v| ct_eq(v.as_bytes(), app.token.as_bytes()));
     let open = app.token.is_empty() && !app.capibara.configured();
     let mut user = session_user(&app, &h);
