@@ -200,6 +200,8 @@ pub fn router(app: Arc<App>) -> Router {
         // a chapter that left the disk brought back before anything reads it (bucket.rs)
         .layer(middleware::from_fn_with_state(app.clone(), crate::bucket::layer))
         .layer(middleware::from_fn(isolate))
+        // (Capikoma on a PC: the person's account, scans, groups and balance are the official server's)
+        .layer(middleware::from_fn(crate::aiproxy::account_proxy))
         .with_state(app);
     // Strip the prefix by hand: `nest` would not match `/prefix/` itself.
     Router::new().fallback(move |mut req: Request| {
@@ -4193,9 +4195,16 @@ pub(crate) fn session_cookie(app: &App, h: &HeaderMap, session: &str) -> String 
 
 /// Capikoma on a person's PC signed in on the official server (the app gave it the session, for the paid AI): who they
 /// are there, asked of it (a minute kept), so the app shows their account and not the sign-in. None: no session, or no answer.
+static OFFICIAL_ME: std::sync::Mutex<Option<(std::time::Instant, Value)>> = std::sync::Mutex::new(None);
+
+/// What `official_me` kept is old (the person changed their scan, group or name there).
+pub(crate) fn forget_official_me() {
+    *OFFICIAL_ME.lock().unwrap_or_else(|e| e.into_inner()) = None;
+}
+
 async fn official_me() -> Option<Value> {
     use std::sync::Mutex;
-    static KEPT: Mutex<Option<(std::time::Instant, Value)>> = Mutex::new(None);
+    static KEPT: &Mutex<Option<(std::time::Instant, Value)>> = &OFFICIAL_ME;
     let via = std::env::var("CAPIKOMA_AI_VIA").ok().filter(|v| !v.trim().is_empty())?;
     let session = std::env::var("ANTHROPIC_API_KEY").ok().filter(|v| v.starts_with("vs_session="))?;
     if let Some((at, v)) = KEPT.lock().unwrap_or_else(|e| e.into_inner()).clone() {

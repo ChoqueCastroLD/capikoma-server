@@ -149,3 +149,70 @@ mod tests {
         assert!(upstream("anthropic").is_some() && upstream("evil").is_none());
     }
 }
+
+
+/// On a PC (`CAPIKOMA_LOCAL=1`), what belongs to the person's account and not to their works: asked of the official server
+/// with their session (`CAPIKOMA_AI_VIA`, the session in `ANTHROPIC_API_KEY`, as localserver.rs gives them), as it is.
+const ACCOUNT_PATHS: [&str; 7] = ["/api/scan", "/api/scans", "/api/groups", "/api/me", "/api/billing", "/api/avatar/", "/api/gpu/tokens"];
+
+fn account_path(path: &str) -> bool {
+    path != "/api/me/photo"
+        && ACCOUNT_PATHS.iter().any(|p| if p.ends_with('/') { path.starts_with(p) } else { path == *p || path.starts_with(&format!("{p}/")) })
+}
+
+pub async fn account_proxy(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    let path = req.uri().path().to_string();
+    if !std::env::var("CAPIKOMA_LOCAL").is_ok_and(|v| v == "1") || !account_path(&path) {
+        return next.run(req).await;
+    }
+    let via = std::env::var("CAPIKOMA_AI_VIA").ok().filter(|v| !v.trim().is_empty());
+    let session = std::env::var("ANTHROPIC_API_KEY").ok().filter(|v| v.starts_with("vs_session="));
+    let (Some(via), Some(session)) = (via, session) else {
+        return (StatusCode::UNAUTHORIZED, axum::Json(json!({"error": "Entra con tu cuenta para esto: tu foto, Entrar con tu cuenta"}))).into_response();
+    };
+    let method = req.method().clone();
+    let query = req.uri().query().map(|q| format!("?{q}")).unwrap_or_default();
+    let ct = req.headers().get(header::CONTENT_TYPE).cloned();
+    let ver = req.headers().get("x-capikoma-app").cloned();
+    let Ok(body) = axum::body::to_bytes(req.into_body(), 16 << 20).await else {
+        return (StatusCode::PAYLOAD_TOO_LARGE, axum::Json(json!({"error": "demasiado grande"}))).into_response();
+    };
+    let Ok(http) = reqwest::Client::builder().timeout(std::time::Duration::from_secs(60)).build() else {
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    };
+    let mut r = http.request(method.clone(), format!("{}{path}{query}", via.trim_end_matches('/'))).header(header::COOKIE, session).body(body.to_vec());
+    if let Some(v) = ct {
+        r = r.header(header::CONTENT_TYPE, v);
+    }
+    if let Some(v) = ver {
+        r = r.header("x-capikoma-app", v);
+    }
+    let res = match r.send().await {
+        Ok(res) => res,
+        Err(e) => return (StatusCode::BAD_GATEWAY, axum::Json(json!({"error": format!("No hay conexión con Capikoma: {e}")}))).into_response(),
+    };
+    if method != axum::http::Method::GET {
+        crate::api::forget_official_me();
+    }
+    let status = StatusCode::from_u16(res.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
+    let ct = res.headers().get(header::CONTENT_TYPE).cloned();
+    let bytes = res.bytes().await.unwrap_or_default();
+    let mut out = (status, bytes.to_vec()).into_response();
+    if let Some(v) = ct {
+        out.headers_mut().insert(header::CONTENT_TYPE, v);
+    }
+    out
+}
+
+#[cfg(test)]
+mod account_tests {
+    #[test]
+    fn the_accounts_paths_and_only_them() {
+        for p in ["/api/scan", "/api/scans", "/api/groups", "/api/groups/3/invites", "/api/me", "/api/billing", "/api/avatar/5", "/api/gpu/tokens"] {
+            assert!(super::account_path(p), "{p}");
+        }
+        for p in ["/api/scanner", "/api/me/photo", "/api/projects", "/api/page", "/api/mee"] {
+            assert!(!super::account_path(p), "{p}");
+        }
+    }
+}
