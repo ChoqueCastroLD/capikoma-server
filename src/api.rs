@@ -79,6 +79,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/api/koma/stamp", get(koma_stamp))
         .route("/api/local/check", get(crate::localbun::check))
         .route("/api/koma/moved", post(koma_moved))
+        .route("/api/koma/scan", post(koma_scan))
         .route("/api/koma/import", post(koma_import).layer(axum::extract::DefaultBodyLimit::disable()))
         .route("/api/chapter/page", put(import_page).layer(axum::extract::DefaultBodyLimit::max(KIT_MAX)))
         .route("/api/chapter/raw_as_is", post(chapter_raw_as_is))
@@ -730,10 +731,24 @@ async fn config(State(app): S) -> R {
     })))
 }
 
-async fn projects(State(app): S, access: Access) -> R {
+#[derive(Deserialize, Default)]
+struct ProjectsQ {
+    /// Every work the person may open, of all their scans (the app's move to a PC brings them all).
+    #[serde(default)]
+    all: bool,
+}
+
+async fn projects(State(app): S, access: Access, Query(q): Query<ProjectsQ>) -> R {
+    // (on a PC: the works of the scan the person is on there, and those of none, made with no account)
+    let pc = if on_pc() { Some(pc_scan().await) } else { None };
     let list: Vec<Value> = library::list_projects(&app.cfg)
         .into_iter()
-        .filter(|id| access.shown(id))
+        .filter(|id| match pc {
+            Some(Some(cur)) => app.capibara.scan_of(id).is_none_or(|s| s == cur),
+            Some(None) => true,
+            None if q.all => access.ok(id),
+            None => access.shown(id),
+        })
         .filter_map(|id| library::project(&app.cfg, &id).ok())
         .map(|p| {
             let published = p.chapters.iter().filter(|ch| publish_of(&app, &p.id, &p.langs, ch).values().any(|v| v["state"] == "subido")).count();
@@ -3910,6 +3925,10 @@ async fn create_project(State(app): S, who: Who, access: Access, Json(b): Json<N
     crate::store::write_atomic(&dir.join("rules.yaml"), rules.as_bytes())?;
     if let Some(scan) = access.scan {
         app.capibara.set_work_scan(&app.cfg.root, &id, scan)?;
+    } else if on_pc() {
+        if let Some(scan) = pc_scan().await {
+            app.capibara.set_work_scan(&app.cfg.root, &id, scan)?;
+        }
     }
     if b.escalado != crate::projectcfg::Escalado::No {
         crate::projectcfg::write_upscale_defaults(&app.cfg.root, &id, &crate::projectcfg::UpscaleDefaults { scale: b.scale, escalado: b.escalado, ..Default::default() })?;
@@ -4218,6 +4237,16 @@ async fn official_me() -> Option<Value> {
     v["user"].is_object().then_some(())?;
     *KEPT.lock().unwrap_or_else(|e| e.into_inner()) = Some((std::time::Instant::now(), v.clone()));
     Some(v)
+}
+
+/// Capikoma on a PC (`CAPIKOMA_LOCAL=1`).
+pub(crate) fn on_pc() -> bool {
+    std::env::var("CAPIKOMA_LOCAL").is_ok_and(|v| v == "1")
+}
+
+/// On a PC signed in: the scan the person is on, on the official server (the works shown are that scan's).
+async fn pc_scan() -> Option<i64> {
+    official_me().await.and_then(|m| m["scan"].as_i64())
 }
 
 async fn auth_me(State(app): S, h: HeaderMap) -> R {
@@ -5629,6 +5658,25 @@ struct KomaIn {
     /// The work to merge into; empty: the same work by its koma id among this person's, else a new one.
     #[serde(default)]
     p: String,
+    /// On a PC: the scan the work is of on the official server (its move to the PC says it).
+    #[serde(default)]
+    scan: Option<i64>,
+}
+
+#[derive(Deserialize)]
+struct KomaScanQ {
+    p: String,
+    scan: i64,
+}
+
+/// On a PC: a work moved before it knew its scan is told it (migrate.rs, for those of 3.77 and 3.78.0).
+async fn koma_scan(State(app): S, Query(q): Query<KomaScanQ>) -> R {
+    if !on_pc() {
+        return Err(err(StatusCode::NOT_FOUND, "solo en Capikoma en tu PC"));
+    }
+    library::project(&app.cfg, &q.p)?;
+    app.capibara.set_work_scan(&app.cfg.root, &q.p, q.scan)?;
+    Ok(Json(json!({"ok": true})))
 }
 
 async fn koma_import(State(app): S, who: Who, access: Access, Query(q): Query<KomaIn>, body: axum::body::Body) -> R {
@@ -5646,12 +5694,13 @@ async fn koma_import(State(app): S, who: Who, access: Access, Query(q): Query<Ko
         }
         out.flush().await.map_err(anyhow::Error::from)?;
     }
-    let done = koma_into(&app, &who, &access, &q.p, &tmp);
+    let pc_scan = if on_pc() { match q.scan { Some(s) => Some(s), None => pc_scan().await } } else { None };
+    let done = koma_into(&app, &who, &access, &q.p, &tmp, pc_scan);
     let _ = std::fs::remove_file(&tmp);
     done
 }
 
-fn koma_into(app: &App, who: &Who, access: &Access, target: &str, file: &std::path::Path) -> R {
+fn koma_into(app: &App, who: &Who, access: &Access, target: &str, file: &std::path::Path, pc_scan: Option<i64>) -> R {
     let (slug, name, id) = crate::koma::work_of(file).map_err(|e| err(StatusCode::BAD_REQUEST, e.to_string()))?;
     let into = if !target.is_empty() {
         access.check(target)?;
@@ -5683,6 +5732,9 @@ fn koma_into(app: &App, who: &Who, access: &Access, target: &str, file: &std::pa
     let dir = app.cfg.root.join(&work);
     let got = crate::koma::import(file, &dir).map_err(|e| err(StatusCode::BAD_REQUEST, e.to_string()))?;
     std::fs::create_dir_all(dir.join("raw")).map_err(anyhow::Error::from)?;
+    if let Some(scan) = pc_scan {
+        app.capibara.set_work_scan(&app.cfg.root, &work, scan)?;
+    }
     if new {
         if let Some(scan) = access.scan {
             app.capibara.set_work_scan(&app.cfg.root, &work, scan)?;
